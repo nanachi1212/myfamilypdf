@@ -97,6 +97,26 @@ endif()
 
 add_familypdf_qt_test(UnitTestsContentEditor tst_contenteditortest.cpp)
 
+# Selected PDF4QT upstream regressions; retain FamilyPDF's existing suites.
+add_familypdf_qt_test(UnitTestsBlendImage tst_blendimagetest.cpp)
+set_tests_properties(UnitTestsBlendImage PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 120)
+
+if(NOT PDF4QT_BUILD_ONLY_CORE_LIBRARY)
+    add_familypdf_qt_test(UnitTestsDrawSpace tst_drawspacetest.cpp)
+    target_link_libraries(UnitTestsDrawSpace PRIVATE Pdf4QtLibWidgets Qt6::Widgets)
+    set_tests_properties(UnitTestsDrawSpace PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 120)
+
+    add_familypdf_qt_test(UnitTestsImageOptimizerDialog tst_imageoptimizerdialogtest.cpp)
+    # This internal dialog is not exported by the Windows GUI DLL.
+    target_sources(UnitTestsImageOptimizerDialog PRIVATE
+        ../Pdf4QtLibGui/pdfoptimizeimagesdialog.cpp
+        ../Pdf4QtLibGui/pdfoptimizeimagesdialog.h
+        ../Pdf4QtLibGui/pdfoptimizeimagesdialog.ui)
+    target_include_directories(UnitTestsImageOptimizerDialog PRIVATE ../Pdf4QtLibGui)
+    target_link_libraries(UnitTestsImageOptimizerDialog PRIVATE Pdf4QtLibWidgets Qt6::Widgets Qt6::PrintSupport Qt6::Concurrent)
+    set_tests_properties(UnitTestsImageOptimizerDialog PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 120)
+endif()
+
 get_property(FAMILYPDF_TEST_TARGETS GLOBAL PROPERTY FAMILYPDF_TEST_TARGETS)
 add_custom_target(FamilyPDFValidationTests)
 add_dependencies(FamilyPDFValidationTests ${FAMILYPDF_TEST_TARGETS})
