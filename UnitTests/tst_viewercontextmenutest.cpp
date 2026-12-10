@@ -250,6 +250,7 @@ private slots:
     void annotationMarkupWorkflow();
     void annotationNoteWorkflow();
     void formWorkflow();
+    void defaultTextSelectionLeavesFormClicks();
     void formNavigation();
     void signaturePresentation();
     void signatureVerificationWorkflow();
@@ -2133,6 +2134,29 @@ QString workflowValue(pdf::PDFWidgetFormManager* manager, const QString& name)
     if (object.isName()) return QString::fromLatin1(object.getString());
     return pdf::PDFDocumentDataLoaderDecorator(manager->getDocument()).readTextString(object, QString());
 }
+}
+
+void ViewerContextMenuTest::defaultTextSelectionLeavesFormClicks()
+{
+    const QString path = m_temp.filePath("forms-click.pdf");
+    QVERIFY(writeWorkflowForm(path));
+    pdfviewer::PDFEditorMainWindow editor;
+    editor.resize(1100, 900); editor.show();
+    auto* controller = editor.getProgramController();
+    controller->openDocument(path);
+    QTRY_VERIFY_WITH_TIMEOUT(controller->getDocument(), 15000);
+    QTRY_VERIFY(editor.findChild<QAction*>("actionSelectText")->isChecked());
+    auto* widget = controller->getPdfWidget();
+    auto* manager = widget->getFormManager();
+    auto* draw = widget->getDrawWidget()->getWidget();
+    editor.findChild<QAction*>("actionFitPage")->trigger();
+    QTRY_VERIFY(!widget->getDrawWidgetProxy()->getSnapshot().items.empty());
+    // Center of the "name" field on page 1; the default text tool must not swallow the click.
+    const QPoint point = widget->getDrawWidgetProxy()->getSnapshot().items.front().pageToDeviceMatrix.map(QPointF(150, 470)).toPoint();
+    QTest::mouseMove(draw, point);
+    QTest::mouseClick(draw, Qt::LeftButton, Qt::NoModifier, point);
+    QVERIFY(manager->isFocused(workflowField(manager, "name")->getWidgets().front().getWidget()));
+    controller->closeDocument();
 }
 
 void ViewerContextMenuTest::formWorkflow()

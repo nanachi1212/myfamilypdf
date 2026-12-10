@@ -153,6 +153,9 @@ public:
 
     PDFDrawWidgetProxy* getProxy() const { return m_proxy; }
 
+    /// Returns true, if an interactive form field is under the widget point
+    bool isFormFieldAt(QWidget* widget, QPoint point) { return hasForm() && getMouseEventInfo(widget, point).isValid(); }
+
 protected:
     virtual void updateFieldValues() override;
     virtual void onDocumentReset() override;

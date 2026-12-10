@@ -33,6 +33,7 @@
 #include <QElapsedTimer>
 #include <QPromise>
 #include "pdfwidgetannotation.h"
+#include "pdfwidgetformmanager.h"
 
 #include <QLabel>
 #include <QAction>
@@ -909,8 +910,6 @@ void PDFSelectTextTool::drawPage(QPainter* painter,
 
 void PDFSelectTextTool::mousePressEvent(QWidget* widget, QMouseEvent* event)
 {
-    Q_UNUSED(widget);
-
     if (event->button() == Qt::RightButton && !m_textSelection.isEmpty())
     {
         // Keep the selection context menu reachable over existing annotations.
@@ -920,6 +919,18 @@ void PDFSelectTextTool::mousePressEvent(QWidget* widget, QMouseEvent* event)
 
     if (event->button() == Qt::LeftButton)
     {
+        // Text selection is the default tool, so leave clicks on form fields
+        // and links to the form and annotation managers (lower input priority).
+        PDFWidget* pdfWidget = getProxy()->getWidget();
+        PDFWidgetFormManager* formManager = pdfWidget ? pdfWidget->getFormManager() : nullptr;
+        PDFWidgetAnnotationManager* annotationManager = pdfWidget ? pdfWidget->getAnnotationManager() : nullptr;
+        if ((formManager && formManager->isFormFieldAt(widget, event->pos())) ||
+            (annotationManager && annotationManager->isLinkAt(event->pos())))
+        {
+            m_selectionInfo = SelectionInfo();
+            return;
+        }
+
         QPointF pagePoint;
         const PDFInteger pageIndex = getProxy()->getPageUnderPoint(event->pos(), &pagePoint);
         if (pageIndex != -1)
