@@ -7103,6 +7103,14 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <source>Select Image</source>
         <translation>选取图像</translation>
     </message>
+    <message>
+        <source>All files (*)</source>
+        <translation>所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>Images (%1)</source>
+        <translation>图片 (%1)</translation>
+    </message>
 </context>
 <context>
     <name>pdf::PDFCreateStickyNoteTool</name>
@@ -15876,5 +15884,74 @@ Pages (leave blank for all; example: 1-3,5):</source><translation>将使用最�
     <message><source>Enter the page numbers where a new file starts.</source><translation>请输入新文件开始的页码。</translation></message>
     <message><source>This split would produce a single file. Choose different settings.</source><translation>这样拆分只会产生一个文件，请改用其他设置。</translation></message>
     <message><source>New file starts at each top-level bookmark</source><translation>在每个顶层书签开始新文件</translation></message>
+</context>
+<context>
+    <name>PDFDocumentWorkspace</name>
+    <message>
+        <source>Open PDF</source>
+        <translation>打开 PDF</translation>
+    </message>
+</context>
+<context>
+    <name>PDFOptimizeImagesDialog</name>
+    <message>
+        <source>Selected Images</source>
+        <translation>选中的图片</translation>
+    </message>
+    <message>
+        <source>Enable compression for selected images</source>
+        <translation>压缩选中的图片</translation>
+    </message>
+    <message>
+        <source>Override settings for selected images</source>
+        <translation>为选中的图片使用单独设置</translation>
+    </message>
+    <message>
+        <source>Tip: hold Ctrl or Shift while clicking to select multiple images (Ctrl+A selects all). Global Defaults already apply to every image without an override.</source>
+        <translation>提示：按住 Ctrl 或 Shift 点击可选择多张图片，Ctrl+A 可全选。未使用单独设置的图片都会应用全局默认值。</translation>
+    </message>
+</context>
+<context>
+    <name>pdfviewer::PDFOptimizeImagesDialog</name>
+    <message>
+        <source>%1 of the selected images use an override and are not affected.</source>
+        <translation>其中 %1 张图片使用单独设置，不受影响。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Enable compression&lt;/b&gt;&lt;br/&gt;Exclude the selected images from optimization when unchecked.</source>
+        <translation>&lt;b&gt;启用压缩&lt;/b&gt;&lt;br/&gt;取消勾选后，选中的图片不会进行优化。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Images&lt;/b&gt;&lt;br/&gt;Hold Ctrl or Shift while clicking to select multiple images, or press Ctrl+A to select all of them. The settings editor and the check boxes below then apply to the whole selection.</source>
+        <translation>&lt;b&gt;图片&lt;/b&gt;&lt;br/&gt;按住 Ctrl 或 Shift 点击可选择多张图片，或按 Ctrl+A 全选。设置编辑器与下方复选框会应用到选中的图片。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Override settings&lt;/b&gt;&lt;br/&gt;Use custom settings for the selected images.</source>
+        <translation>&lt;b&gt;单独设置&lt;/b&gt;&lt;br/&gt;为选中的图片使用自定义设置。</translation>
+    </message>
+    <message>
+        <source>Edits on the right apply to the overrides of %1 selected images. Each override started as a copy of the global settings.</source>
+        <translation>右侧更改会应用到 %1 张选中图片的单独设置。每份单独设置的初始值均复制自全局设置。</translation>
+    </message>
+    <message>
+        <source>Enabled for optimization: %1</source>
+        <translation>启用优化：%1 张</translation>
+    </message>
+    <message>
+        <source>Original size of selection: %1</source>
+        <translation>选中图片的原始大小：%1</translation>
+    </message>
+    <message>
+        <source>Selected images: %1</source>
+        <translation>已选中图片：%1 张</translation>
+    </message>
+    <message>
+        <source>Settings Editor - Selected Image Overrides</source>
+        <translation>设置编辑器－选中图片的单独设置</translation>
+    </message>
+    <message>
+        <source>These settings currently modify the overrides of all selected images.</source>
+        <translation>这些设置当前会修改所有选中图片的单独设置。</translation>
+    </message>
 </context>
 </TS>

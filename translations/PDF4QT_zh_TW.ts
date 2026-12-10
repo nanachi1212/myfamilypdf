@@ -2675,6 +2675,22 @@
         <source>Summary</source>
         <translation>摘要</translation>
     </message>
+    <message>
+        <source>Selected Images</source>
+        <translation>選取的圖片</translation>
+    </message>
+    <message>
+        <source>Enable compression for selected images</source>
+        <translation>壓縮選取的圖片</translation>
+    </message>
+    <message>
+        <source>Override settings for selected images</source>
+        <translation>為選取的圖片使用個別設定</translation>
+    </message>
+    <message>
+        <source>Tip: hold Ctrl or Shift while clicking to select multiple images (Ctrl+A selects all). Global Defaults already apply to every image without an override.</source>
+        <translation>提示：按住 Ctrl 或 Shift 點選多張圖片，Ctrl+A 可全選。未使用個別設定的圖片都會套用全域預設值。</translation>
+    </message>
 </context>
 <context>
     <name>PDFPageContentEditorEditedItemSettings</name>
@@ -7672,6 +7688,14 @@ Opening the recovery copy never overwrites the original PDF. Use Save As after c
         <location filename="../Pdf4QtLibWidgets/sources/pdfpagecontenteditortools.cpp" line="+422"/>
         <source>Select Image</source>
         <translation>選取影像</translation>
+    </message>
+    <message>
+        <source>All files (*)</source>
+        <translation>所有檔案 (*)</translation>
+    </message>
+    <message>
+        <source>Images (%1)</source>
+        <translation>圖片 (%1)</translation>
     </message>
 </context>
 <context>
@@ -18498,6 +18522,46 @@ Pages (leave blank for all; example: 1-3,5):</source>
         <source> (will keep original)</source>
         <translation>（將保留原圖）</translation>
     </message>
+    <message>
+        <source>%1 of the selected images use an override and are not affected.</source>
+        <translation>其中 %1 張圖片使用個別設定，不受影響。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Enable compression&lt;/b&gt;&lt;br/&gt;Exclude the selected images from optimization when unchecked.</source>
+        <translation>&lt;b&gt;啟用壓縮&lt;/b&gt;&lt;br/&gt;取消勾選後，選取的圖片不會進行最佳化。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Images&lt;/b&gt;&lt;br/&gt;Hold Ctrl or Shift while clicking to select multiple images, or press Ctrl+A to select all of them. The settings editor and the check boxes below then apply to the whole selection.</source>
+        <translation>&lt;b&gt;圖片&lt;/b&gt;&lt;br/&gt;按住 Ctrl 或 Shift 點選多張圖片，或按 Ctrl+A 全選。設定編輯器與下方核取方塊會套用至選取的圖片。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Override settings&lt;/b&gt;&lt;br/&gt;Use custom settings for the selected images.</source>
+        <translation>&lt;b&gt;個別設定&lt;/b&gt;&lt;br/&gt;為選取的圖片使用自訂設定。</translation>
+    </message>
+    <message>
+        <source>Edits on the right apply to the overrides of %1 selected images. Each override started as a copy of the global settings.</source>
+        <translation>右側變更會套用至 %1 張選取圖片的個別設定。每份個別設定的初始值皆複製自全域設定。</translation>
+    </message>
+    <message>
+        <source>Enabled for optimization: %1</source>
+        <translation>啟用最佳化：%1 張</translation>
+    </message>
+    <message>
+        <source>Original size of selection: %1</source>
+        <translation>選取圖片的原始大小：%1</translation>
+    </message>
+    <message>
+        <source>Selected images: %1</source>
+        <translation>已選取圖片：%1 張</translation>
+    </message>
+    <message>
+        <source>Settings Editor - Selected Image Overrides</source>
+        <translation>設定編輯器－選取圖片的個別設定</translation>
+    </message>
+    <message>
+        <source>These settings currently modify the overrides of all selected images.</source>
+        <translation>這些設定目前會修改所有選取圖片的個別設定。</translation>
+    </message>
 </context>
 <context>
     <name>pdfviewer::PDFPageImageExporter</name>
@@ -20650,6 +20714,13 @@ Do you want to perform this action?</source>
         <location line="+79"/>
         <source>Select color profile directory</source>
         <translation>選擇色彩設定檔目錄</translation>
+    </message>
+</context>
+<context>
+    <name>PDFDocumentWorkspace</name>
+    <message>
+        <source>Open PDF</source>
+        <translation>開啟 PDF</translation>
     </message>
 </context>
 </TS>
