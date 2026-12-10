@@ -85,6 +85,9 @@ public:
     bool isEditingEnabled() const;
 
     bool canAcceptAnnotationDrag(const QMimeData* data) const;
+
+    /// Returns true, if a hovered link annotation is under the widget point
+    bool isLinkAt(QPoint widgetPos) const { return getLinkActionAtPosition(widgetPos) != nullptr; }
     bool handleAnnotationDrop(const QMimeData* data, const QPoint& widgetPos, Qt::DropAction action);
 
     /// Returns snap information generated from editable annotation geometry on a page.

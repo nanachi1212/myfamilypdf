@@ -706,10 +706,6 @@ void PDFProgramController::initialize(Features features,
     {
         connect(action, &QAction::triggered, this, &PDFProgramController::onActionGetSource);
     }
-    if (QAction* action = m_actionManager->getAction(PDFActionManager::BecomeSponsor))
-    {
-        connect(action, &QAction::triggered, this, &PDFProgramController::onActionBecomeSponsor);
-    }
     if (QAction* action = m_actionManager->getAction(PDFActionManager::AutomaticDocumentRefresh))
     {
         connect(action, &QAction::triggered, this, &PDFProgramController::onActionAutomaticDocumentRefresh);
@@ -3133,6 +3129,17 @@ void PDFProgramController::setDocument(pdf::PDFModifiedDocument document, std::v
     }
 
     updateActionsAvailability();
+
+    // Activate only after the widget/compiler have received the new document.
+    // Ordinary edits keep the user's current tool.
+    if (document && document.hasReset())
+    {
+        if (QAction* action = m_actionManager->getAction(PDFActionManager::ToolSelectText);
+            action && action->isEnabled() && !action->isChecked())
+        {
+            action->trigger();
+        }
+    }
 }
 
 void PDFProgramController::closeDocument()
@@ -4556,11 +4563,6 @@ void PDFProgramController::onActionCloseTriggered()
 void PDFProgramController::onActionGetSource()
 {
     QDesktopServices::openUrl(QUrl("https://github.com/nanachi1212/myfamilypdf"));
-}
-
-void PDFProgramController::onActionBecomeSponsor()
-{
-    QDesktopServices::openUrl(QUrl("https://github.com/sponsors/JakubMelka"));
 }
 
 void PDFProgramController::onActionAutomaticDocumentRefresh()

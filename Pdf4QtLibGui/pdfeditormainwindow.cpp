@@ -233,7 +233,6 @@ PDFEditorMainWindow::PDFEditorMainWindow(QWidget* parent) :
     m_actionManager->setAction(PDFActionManager::ClearRecentFileHistory, ui->actionClearRecentFileHistory);
     m_actionManager->setAction(PDFActionManager::CertificateManager, ui->actionCertificateManager);
     m_actionManager->setAction(PDFActionManager::GetSource, ui->actionGetSource);
-    m_actionManager->setAction(PDFActionManager::BecomeSponsor, ui->actionBecomeASponsor);
     m_actionManager->setAction(PDFActionManager::About, ui->actionAbout);
     m_actionManager->setAction(PDFActionManager::SendByMail, ui->actionSend_by_E_Mail);
     m_actionManager->setAction(PDFActionManager::RenderToImages, ui->actionRender_to_Images);
@@ -316,6 +315,10 @@ PDFEditorMainWindow::PDFEditorMainWindow(QWidget* parent) :
 
     // Tools
     ui->mainToolBar->addAction(ui->actionSelectText);
+    if (auto* button = qobject_cast<QToolButton*>(ui->mainToolBar->widgetForAction(ui->actionSelectText)))
+    {
+        button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    }
     ui->mainToolBar->addAction(ui->actionCreateTextHighlight);
     ui->mainToolBar->addSeparator();
 

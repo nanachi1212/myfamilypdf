@@ -163,7 +163,6 @@
      <string>&amp;Help</string>
     </property>
     <addaction name="actionGet_Source"/>
-    <addaction name="actionBecomeASponsor"/>
     <addaction name="actionAbout"/>
     <addaction name="actionPrepare_Icon_Theme"/>
    </widget>
@@ -657,15 +656,6 @@
   <action name="actionPrepare_Icon_Theme">
    <property name="text">
     <string>&amp;Prepare Icon Theme</string>
-   </property>
-  </action>
-  <action name="actionBecomeASponsor">
-   <property name="icon">
-    <iconset resource="resources.qrc">
-     <normaloff>:/pdfpagemaster/resources/wallet.svg</normaloff>:/pdfpagemaster/resources/wallet.svg</iconset>
-   </property>
-   <property name="text">
-    <string>Become a &amp;Sponsor</string>
    </property>
   </action>
   <action name="actionShow_Document_Title_in_Items">

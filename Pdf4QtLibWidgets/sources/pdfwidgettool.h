@@ -333,6 +333,7 @@ private:
     pdf::PDFTextSelection m_textSelection;
     SelectionInfo m_selectionInfo;
     bool m_isCursorOverText;
+    bool m_selectAllPending = false;
 };
 
 /// Tool to magnify specific area in the drawing widget

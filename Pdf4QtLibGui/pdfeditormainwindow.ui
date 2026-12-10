@@ -137,7 +137,6 @@
      <string>&amp;Help</string>
     </property>
     <addaction name="actionGetSource"/>
-    <addaction name="actionBecomeASponsor"/>
     <addaction name="actionAbout"/>
    </widget>
    <widget class="QMenu" name="menuDeveloper">
@@ -1224,15 +1223,6 @@
    </property>
    <property name="statusTip">
     <string>Automatically reloads the document if a change made by an external program is detected.</string>
-   </property>
-  </action>
-  <action name="actionBecomeASponsor">
-   <property name="icon">
-    <iconset resource="pdf4qtlibgui.qrc">
-     <normaloff>:/resources/wallet.svg</normaloff>:/resources/wallet.svg</iconset>
-   </property>
-   <property name="text">
-    <string>Become a &amp;Sponsor</string>
    </property>
   </action>
   <action name="actionCreateBitonalDocument">

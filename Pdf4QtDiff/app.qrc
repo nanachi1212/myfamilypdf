@@ -1,5 +1,5 @@
 <RCC>
     <qresource prefix="/">
-        <file>familypdf-app-icon.svg</file>
+        <file>app-icon.ico</file>
     </qresource>
 </RCC>

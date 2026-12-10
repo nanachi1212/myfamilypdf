@@ -9,6 +9,9 @@
 #include "pdfdrawspacecontroller.h"
 #include "pdftextlayout.h"
 #include "pdfcompiler.h"
+#include "pdfprogress.h"
+#include <QToolBar>
+#include <QToolButton>
 #include "pdfsettings.h"
 #include "pdfapplicationtranslator.h"
 #include "pdfwidgetutils.h"
@@ -202,6 +205,9 @@ private slots:
     void init();
     void cleanup();
     void menuActionsOperateOnTheDocument();
+    void defaultTextSelectionAndHelp();
+    void textSelectionUsesCurrentPageOnly();
+    void deferredSelectAllRespectsToolChanges();
     void workspaceComparisonScreenshots_data() { searchExperience_data(); }
     void workspaceComparisonScreenshots();
 
@@ -244,6 +250,7 @@ private slots:
     void annotationMarkupWorkflow();
     void annotationNoteWorkflow();
     void formWorkflow();
+    void defaultTextSelectionLeavesFormClicks();
     void formNavigation();
     void signaturePresentation();
     void signatureVerificationWorkflow();
@@ -1443,12 +1450,99 @@ void ViewerContextMenuTest::clickAction(const char* name)
     });
 }
 
+void ViewerContextMenuTest::defaultTextSelectionAndHelp()
+{
+    auto checkWindow = [](QMainWindow* window)
+    {
+        QVERIFY(!window->findChild<QAction*>("actionBecomeASponsor"));
+        auto* select = window->findChild<QAction*>("actionSelectText");
+        QVERIFY(select && select->isChecked());
+        auto* toolbar = window->findChild<QToolBar*>("mainToolBar");
+        QVERIFY(toolbar);
+        auto* button = qobject_cast<QToolButton*>(toolbar->widgetForAction(select));
+        QVERIFY(button);
+        QCOMPARE(button->toolButtonStyle(), Qt::ToolButtonTextBesideIcon);
+        QVERIFY(button->isChecked());
+    };
+    checkWindow(m_window.get());
+    action("actionMagnifier")->trigger();
+    QVERIFY(!action("actionSelectText")->isChecked());
+    m_window->getProgramController()->closeDocument();
+    QVERIFY(!action("actionSelectText")->isChecked());
+    QVERIFY(!action("actionSelectText")->isEnabled());
+    m_window->getProgramController()->openDocument(m_pdfPath);
+    QTRY_VERIFY_WITH_TIMEOUT(m_window->getProgramController()->getDocument(), 15000);
+    checkWindow(m_window.get());
+
+    pdfviewer::PDFEditorMainWindow editor;
+    editor.getProgramController()->openDocument(m_pdfPath);
+    QTRY_VERIFY_WITH_TIMEOUT(editor.getProgramController()->getDocument(), 15000);
+    checkWindow(&editor);
+    editor.getProgramController()->closeDocument();
+}
+
+void ViewerContextMenuTest::textSelectionUsesCurrentPageOnly()
+{
+    const QString path = m_temp.filePath("selection-500-pages.pdf");
+    QVERIFY(writePdfFixture(path, 500, 2));
+    auto* controller = m_window->getProgramController();
+    controller->closeDocument();
+    controller->openDocument(path);
+    QTRY_VERIFY_WITH_TIMEOUT(controller->getDocument(), 15000);
+    QTRY_VERIFY(!controller->getIsBusy());
+    QVERIFY(action("actionSelectText")->isChecked());
+    QVERIFY(!proxy()->getTextLayoutCompiler()->isTextLayoutReady());
+    proxy()->setPageLayout(pdf::PageLayout::SinglePage);
+    action("actionFitPage")->trigger();
+    QTRY_VERIFY(!proxy()->getSnapshot().items.empty());
+    const auto matrix = proxy()->getSnapshot().items.front().pageToDeviceMatrix;
+    const QPoint start = matrix.map(QPointF(30, 541)).toPoint();
+    const QPoint end = matrix.map(QPointF(180, 521)).toPoint();
+    QSignalSpy indexingStarted(proxy()->getProgress(), &pdf::PDFProgress::progressStarted);
+    QElapsedTimer timer;
+    timer.start();
+    QTest::mouseMove(drawWidget(), start);
+    QTest::mousePress(drawWidget(), Qt::LeftButton, Qt::NoModifier, start);
+    QTest::mouseMove(drawWidget(), end);
+    QTest::mouseRelease(drawWidget(), Qt::LeftButton, Qt::NoModifier, end);
+    const qint64 selectionMs = timer.elapsed();
+    QVERIFY(!controller->getToolManager()->getSelectedText().isEmpty());
+    QApplication::clipboard()->clear();
+    action("actionCopyText")->trigger();
+    QVERIFY(QApplication::clipboard()->text().contains("FamilyPDF"));
+    for (int i = 0; i < 30; ++i)
+        QTest::mouseMove(drawWidget(), start + QPoint(i, 0), 0);
+    QCOMPARE(indexingStarted.count(), 0);
+    QVERIFY(!proxy()->getTextLayoutCompiler()->isTextLayoutReady());
+    qInfo() << "TEXT_SELECTION pages=500 cold_drag_ms=" << selectionMs;
+}
+
+void ViewerContextMenuTest::deferredSelectAllRespectsToolChanges()
+{
+    auto* controller = m_window->getProgramController();
+    auto* compiler = proxy()->getTextLayoutCompiler();
+    QVERIFY(!compiler->isTextLayoutReady());
+    action("actionSelectTextAll")->trigger();
+    // Switching tools before indexing completes cancels the pending selection.
+    action("actionMagnifier")->trigger();
+    QTRY_VERIFY_WITH_TIMEOUT(compiler->isTextLayoutReady(), 15000);
+    QVERIFY(controller->getToolManager()->getSelectedText().isEmpty());
+    action("actionSelectText")->trigger();
+    QVERIFY(controller->getToolManager()->getSelectedText().isEmpty());
+    action("actionSelectTextAll")->trigger();
+    QVERIFY(!controller->getToolManager()->getSelectedText().isEmpty());
+    QApplication::clipboard()->clear();
+    action("actionCopyText")->trigger();
+    const QString copied = QApplication::clipboard()->text();
+    for (int page = 1; page <= 3; ++page)
+        QVERIFY(copied.contains(QString("FamilyPDF smoke page %1").arg(page)));
+}
+
 void ViewerContextMenuTest::menuActionsOperateOnTheDocument()
 {
-    clickAction("actionSelectText");
     QVERIFY(action("actionSelectText")->isChecked());
-    QTRY_VERIFY_WITH_TIMEOUT(proxy()->getTextLayoutCompiler()->isTextLayoutReady(), 15000);
     clickAction("actionSelectTextAll");
+    QTRY_VERIFY_WITH_TIMEOUT(action("actionCopyText")->isEnabled(), 15000);
     QApplication::clipboard()->clear();
     clickAction("actionCopyText");
     QVERIFY(QApplication::clipboard()->text().contains("FamilyPDF smoke page"));
@@ -1700,10 +1794,9 @@ void ViewerContextMenuTest::annotationMarkupWorkflow()
     QVERIFY(tree && filter && notesButton);
     QCOMPARE(tree->model()->rowCount(), 0);
     QVERIFY(notesButton->isEnabled());
-    editor.findChild<QAction*>("actionSelectText")->trigger();
-    QTRY_VERIFY_WITH_TIMEOUT(drawProxy->getTextLayoutCompiler()->isTextLayoutReady(), 15000);
+    QVERIFY(editor.findChild<QAction*>("actionSelectText")->isChecked());
     editor.findChild<QAction*>("actionSelectTextAll")->trigger();
-    QVERIFY(!controller->getToolManager()->getSelectedText().isEmpty());
+    QTRY_VERIFY_WITH_TIMEOUT(!controller->getToolManager()->getSelectedText().isEmpty(), 15000);
     const auto originalPage = controller->getDocument()->getCatalog()->getPage(0)->getPageReference();
     const auto* dictionary = controller->getDocument()->getDictionaryFromObject(controller->getDocument()->getObjectByReference(originalPage));
     const auto originalContents = controller->getDocument()->getObject(dictionary->get("Contents"));
@@ -1782,8 +1875,7 @@ void ViewerContextMenuTest::annotationMarkupWorkflow()
     // A real drag selects only the requested part of two lines, even over an existing mark.
     drawProxy->goToPage(0);
     editor.findChild<QAction*>("actionFitPage")->trigger();
-    editor.findChild<QAction*>("actionSelectText")->trigger();
-    QTRY_VERIFY_WITH_TIMEOUT(drawProxy->getTextLayoutCompiler()->isTextLayoutReady(), 15000);
+    QVERIFY(editor.findChild<QAction*>("actionSelectText")->isChecked());
     QTRY_VERIFY(!drawProxy->getSnapshot().items.empty());
     const auto matrix = drawProxy->getSnapshot().items.front().pageToDeviceMatrix;
     auto* draw = widget->getDrawWidget()->getWidget();
@@ -2042,6 +2134,29 @@ QString workflowValue(pdf::PDFWidgetFormManager* manager, const QString& name)
     if (object.isName()) return QString::fromLatin1(object.getString());
     return pdf::PDFDocumentDataLoaderDecorator(manager->getDocument()).readTextString(object, QString());
 }
+}
+
+void ViewerContextMenuTest::defaultTextSelectionLeavesFormClicks()
+{
+    const QString path = m_temp.filePath("forms-click.pdf");
+    QVERIFY(writeWorkflowForm(path));
+    pdfviewer::PDFEditorMainWindow editor;
+    editor.resize(1100, 900); editor.show();
+    auto* controller = editor.getProgramController();
+    controller->openDocument(path);
+    QTRY_VERIFY_WITH_TIMEOUT(controller->getDocument(), 15000);
+    QTRY_VERIFY(editor.findChild<QAction*>("actionSelectText")->isChecked());
+    auto* widget = controller->getPdfWidget();
+    auto* manager = widget->getFormManager();
+    auto* draw = widget->getDrawWidget()->getWidget();
+    editor.findChild<QAction*>("actionFitPage")->trigger();
+    QTRY_VERIFY(!widget->getDrawWidgetProxy()->getSnapshot().items.empty());
+    // Center of the "name" field on page 1; the default text tool must not swallow the click.
+    const QPoint point = widget->getDrawWidgetProxy()->getSnapshot().items.front().pageToDeviceMatrix.map(QPointF(150, 470)).toPoint();
+    QTest::mouseMove(draw, point);
+    QTest::mouseClick(draw, Qt::LeftButton, Qt::NoModifier, point);
+    QVERIFY(manager->isFocused(workflowField(manager, "name")->getWidgets().front().getWidget()));
+    controller->closeDocument();
 }
 
 void ViewerContextMenuTest::formWorkflow()
@@ -2775,9 +2890,7 @@ void ViewerContextMenuTest::exportSelectionAsImageWorkflow()
     controller->openDocument(path);
     QTRY_VERIFY_WITH_TIMEOUT(controller->getDocument(), 15000);
     auto* widget = controller->getPdfWidget();
-    auto* drawProxy = widget->getDrawWidgetProxy();
-    editor.findChild<QAction*>("actionSelectText")->trigger();
-    QTRY_VERIFY_WITH_TIMEOUT(drawProxy->getTextLayoutCompiler()->isTextLayoutReady(), 15000);
+    QVERIFY(editor.findChild<QAction*>("actionSelectText")->isChecked());
 
     // The context menu offers the export only while text is selected.
     auto exportSelectionEnabled = [&]()
@@ -2801,7 +2914,7 @@ void ViewerContextMenuTest::exportSelectionAsImageWorkflow()
     };
     QCOMPARE(exportSelectionEnabled(), std::optional<bool>(false));
     editor.findChild<QAction*>("actionSelectTextAll")->trigger();
-    QVERIFY(!controller->getToolManager()->getSelectedText().isEmpty());
+    QTRY_VERIFY_WITH_TIMEOUT(!controller->getToolManager()->getSelectedText().isEmpty(), 15000);
     QCOMPARE(exportSelectionEnabled(), std::optional<bool>(true));
 
     QDir outputDirectory(m_temp.filePath("ui-selection-export"));
