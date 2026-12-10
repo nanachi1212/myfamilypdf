@@ -42,7 +42,6 @@
      <string>&amp;Help</string>
     </property>
     <addaction name="actionGet_Source"/>
-    <addaction name="actionBecomeASponsor"/>
     <addaction name="actionAbout"/>
    </widget>
    <widget class="QMenu" name="menuToolbars">
@@ -361,15 +360,6 @@
    </property>
    <property name="text">
     <string>Display &amp;Markers</string>
-   </property>
-  </action>
-  <action name="actionBecomeASponsor">
-   <property name="icon">
-    <iconset resource="resources.qrc">
-     <normaloff>:/pdfdiff/resources/wallet.svg</normaloff>:/pdfdiff/resources/wallet.svg</iconset>
-   </property>
-   <property name="text">
-    <string>Become a &amp;Sponsor</string>
    </property>
   </action>
  </widget>

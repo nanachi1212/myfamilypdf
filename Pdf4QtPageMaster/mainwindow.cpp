@@ -873,7 +873,6 @@ MainWindow::MainWindow(QWidget* parent) :
     ui->actionInsert_PDF->setData(int(Operation::InsertPDF));
     ui->actionPageGeometry->setData(int(Operation::ConfigurePageGeometry));
     ui->actionGet_Source->setData(int(Operation::GetSource));
-    ui->actionBecomeASponsor->setData(int(Operation::BecomeSponsor));
     ui->actionAbout->setData(int(Operation::About));
     ui->actionInvert_Selection->setData(int(Operation::InvertSelection));
     ui->actionRegroup_Even_Odd->setData(int(Operation::RegroupEvenOdd));
@@ -930,7 +929,6 @@ MainWindow::MainWindow(QWidget* parent) :
     m_iconTheme.registerAction(ui->actionZoom_Out, ":/pdfpagemaster/resources/zoom-out.svg");
     m_iconTheme.registerAction(ui->actionPageGeometry, ":/pdfpagemaster/resources/page-geometry.svg");
     m_iconTheme.registerAction(ui->actionGet_Source, ":/pdfpagemaster/resources/get-source.svg");
-    m_iconTheme.registerAction(ui->actionBecomeASponsor, ":/pdfpagemaster/resources/wallet.svg");
     m_iconTheme.registerAction(ui->actionAbout, ":/pdfpagemaster/resources/about.svg");
     m_iconTheme.registerAction(ui->actionUnited_Document, ":/pdfpagemaster/resources/make-united-document.svg");
     m_iconTheme.registerAction(ui->actionSeparate_to_Multiple_Documents, ":/pdfpagemaster/resources/make-separated-document.svg");
@@ -2287,7 +2285,6 @@ bool MainWindow::canPerformOperation(Operation operation) const
         case Operation::InsertPDFPages:
         case Operation::ConfigurePageGeometry:
         case Operation::GetSource:
-        case Operation::BecomeSponsor:
         case Operation::About:
         case Operation::PrepareIconTheme:
         case Operation::ShowDocumentTitle:
@@ -3580,10 +3577,6 @@ void MainWindow::performOperation(Operation operation)
 
         case Operation::GetSource:
     QDesktopServices::openUrl(QUrl("https://github.com/nanachi1212/myfamilypdf"));
-            break;
-
-        case Operation::BecomeSponsor:
-            QDesktopServices::openUrl(QUrl("https://github.com/sponsors/JakubMelka"));
             break;
 
         case Operation::InsertEmptyPage:

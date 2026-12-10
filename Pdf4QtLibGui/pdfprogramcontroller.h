@@ -120,7 +120,7 @@ public:
         ClearRecentFileHistory,
         CertificateManager,
         GetSource,
-        BecomeSponsor,
+        ReservedSponsorAction, // Preserve the action IDs used by plugins.
         About,
         SendByMail,
         RenderToImages,
@@ -483,7 +483,6 @@ private:
     void onActionOpenTriggered();
     void onActionCloseTriggered();
     void onActionGetSource();
-    void onActionBecomeSponsor();
     void onActionAutomaticDocumentRefresh();
     void onActionBookmarkPage();
     void onActionBookmarkGoToNext();

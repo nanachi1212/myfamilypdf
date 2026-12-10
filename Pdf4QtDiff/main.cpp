@@ -70,7 +70,7 @@ QCoreApplication::setApplicationName("FamilyPDF Diff");
     pdf::PDFApplicationTranslator translator;
     translator.installTranslator();
 
-    QIcon appIcon(":/familypdf-app-icon.svg");
+    QIcon appIcon(":/app-icon.ico");
     QApplication::setWindowIcon(appIcon);
 
     pdfdiff::MainWindow mainWindow(nullptr);

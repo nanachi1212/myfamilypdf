@@ -881,6 +881,13 @@ PDFSelectTextTool::PDFSelectTextTool(PDFDrawWidgetProxy* proxy, QAction* action,
     connect(copyTextAction, &QAction::triggered, this, &PDFSelectTextTool::onActionCopyText);
     connect(selectAllAction, &QAction::triggered, this, &PDFSelectTextTool::onActionSelectAll);
     connect(deselectAction, &QAction::triggered, this, &PDFSelectTextTool::onActionDeselect);
+    connect(proxy->getTextLayoutCompiler(), &PDFAsynchronousTextLayoutCompiler::textLayoutChanged, this, [this]()
+    {
+        if (m_selectAllPending && isActive())
+        {
+            onActionSelectAll();
+        }
+    });
 
     updateActions();
 }
@@ -917,6 +924,7 @@ void PDFSelectTextTool::mousePressEvent(QWidget* widget, QMouseEvent* event)
         const PDFInteger pageIndex = getProxy()->getPageUnderPoint(event->pos(), &pagePoint);
         if (pageIndex != -1)
         {
+            m_selectAllPending = false;
             m_selectionInfo.pageIndex = pageIndex;
             m_selectionInfo.selectionStartPoint = pagePoint;
             event->accept();
@@ -964,21 +972,20 @@ void PDFSelectTextTool::mouseMoveEvent(QWidget* widget, QMouseEvent* event)
 {
     Q_UNUSED(widget);
 
-    // We must make text layout. This is fast, because text layout is being
-    // created only, if it doesn't exist. This function is also called only,
-    // if tool is active.
-    getProxy()->getTextLayoutCompiler()->makeTextLayout();
-
     QPointF pagePoint;
     const PDFInteger pageIndex = getProxy()->getPageUnderPoint(event->pos(), &pagePoint);
-    PDFTextLayout textLayout = getProxy()->getTextLayoutCompiler()->getTextLayoutLazy(pageIndex);
-    m_isCursorOverText = textLayout.isHoveringOverTextBlock(pagePoint);
+    auto layoutGetter = getProxy()->getTextLayoutCompiler()->getTextLayoutLazy(pageIndex);
+    // Hover reads the cached page without copying its characters and geometry.
+    // Full-document indexing is reserved for Select All.
+    m_isCursorOverText = pageIndex != -1 &&
+        static_cast<const PDFTextLayout&>(layoutGetter).isHoveringOverTextBlock(pagePoint);
 
     if (m_selectionInfo.pageIndex != -1)
     {
         if (m_selectionInfo.pageIndex == pageIndex)
         {
-            // Jakub Melka: handle the selection
+            // Selection temporarily transforms the layout, so keep its copy local.
+            PDFTextLayout textLayout = layoutGetter;
             setSelection(textLayout.createTextSelection(pageIndex, m_selectionInfo.selectionStartPoint, pagePoint));
         }
         else
@@ -996,19 +1003,14 @@ void PDFSelectTextTool::setActiveImpl(bool active)
 {
     BaseClass::setActiveImpl(active);
 
-    if (active)
+    m_selectAllPending = false;
+    m_selectionInfo = SelectionInfo();
+    m_isCursorOverText = false;
+    if (!active)
     {
-        pdf::PDFAsynchronousTextLayoutCompiler* compiler = getProxy()->getTextLayoutCompiler();
-        if (!compiler->isTextLayoutReady())
-        {
-            compiler->makeTextLayout();
-        }
-    }
-    else
-    {
-        // Just clear the text selection
         setSelection(PDFTextSelection());
     }
+    updateCursor();
 }
 
 void PDFSelectTextTool::updateActions()
@@ -1071,12 +1073,22 @@ void PDFSelectTextTool::onActionSelectAll()
 {
     if (isActive())
     {
-        setSelection(getProxy()->getTextLayoutCompiler()->getTextSelectionAll(Qt::yellow));
+        auto* compiler = getProxy()->getTextLayoutCompiler();
+        m_selectAllPending = !compiler->isTextLayoutReady();
+        if (m_selectAllPending)
+        {
+            compiler->makeTextLayout();
+        }
+        else
+        {
+            setSelection(compiler->getTextSelectionAll(Qt::yellow));
+        }
     }
 }
 
 void PDFSelectTextTool::onActionDeselect()
 {
+    m_selectAllPending = false;
     if (isActive())
     {
         setSelection(pdf::PDFTextSelection());

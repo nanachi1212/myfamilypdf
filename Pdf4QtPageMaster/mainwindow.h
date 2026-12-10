@@ -143,7 +143,6 @@ public:
         RegroupReversed,
 
         GetSource,
-        BecomeSponsor,
         About,
         PrepareIconTheme,
         ShowDocumentTitle,
