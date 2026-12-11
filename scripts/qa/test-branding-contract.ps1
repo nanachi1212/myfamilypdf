@@ -9,8 +9,7 @@ $applications = @(
     @{ Path = 'Pdf4QtEditor\main.cpp'; Internal = 'FamilyPDF Editor'; Display = 'FamilyPDF Editor' },
     @{ Path = 'Pdf4QtViewer\main.cpp'; Internal = 'FamilyPDF Reader'; Display = 'FamilyPDF Reader' },
     @{ Path = 'Pdf4QtPageMaster\main.cpp'; Internal = 'FamilyPDF PageMaster'; Display = 'FamilyPDF PageMaster' },
-    @{ Path = 'Pdf4QtDiff\main.cpp'; Internal = 'FamilyPDF Diff'; Display = 'FamilyPDF Diff' },
-    @{ Path = 'Pdf4QtLibGui\main.cpp'; Internal = 'FamilyPDF Editor'; Display = 'FamilyPDF Editor' }
+    @{ Path = 'Pdf4QtDiff\main.cpp'; Internal = 'FamilyPDF Diff'; Display = 'FamilyPDF Diff' }
 )
 
 foreach ($application in $applications) {
