@@ -47,7 +47,7 @@ self.assertTrue(left_image.data.startswith(b"\x89PNG\r\n\x1a\n"))
 self.assertEqual((left_image.width_points, left_image.height_points), (100.0, 20.0))
 ```
 
-Run: `E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export -v`
+Run: `& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export -v`
 
 Expected: FAIL，因為 `ExtractedPage` 尚無 `images`。
 
@@ -92,7 +92,7 @@ crop.save(buffer, format="PNG")
 
 `_order_layout_items` 對單欄依 `(top, left)` 排序；雙欄以跨欄項目切分區段，每區段依 `(column, top, left)` 排序。`page.blocks` 維持文字專用順序，`page.layout_items` 包含全部文字與圖片。
 
-Run: `E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export -v`
+Run: `& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export -v`
 
 Expected: 兩張 PNG、欄位歸屬、尺寸與文字／圖片閱讀順序全部 PASS。
 
@@ -142,9 +142,9 @@ class DocxExportReport:
 
 - [x] **Step 4: 單一測試 GREEN 後執行全部 Office 測試**
 
-Run: `E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export -v`
+Run: `& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export -v`
 
-Run: `E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest discover -s tests -v`
+Run: `& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest discover -s tests -v`
 
 Expected: raster 圖片、既有單欄／雙欄／表格／CLI 行為全部 PASS。
 

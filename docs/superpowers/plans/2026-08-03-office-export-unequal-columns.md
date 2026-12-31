@@ -54,7 +54,7 @@ def test_preserves_unequal_pdf_column_widths_in_docx(self) -> None:
 Run from `office-export`:
 
 ```powershell
-E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export.MultiColumnExportTest.test_preserves_unequal_pdf_column_widths_in_docx -v
+& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export.MultiColumnExportTest.test_preserves_unequal_pdf_column_widths_in_docx -v
 ```
 
 Expected: FAIL，因 `ExtractedPage` 尚未提供 `column_width_ratios`，或 DOCX 仍為等寬欄位。
@@ -94,7 +94,7 @@ tuple[list[TextBlock], int, list[float], float | None]
 Run:
 
 ```powershell
-E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export.MultiColumnExportTest.test_preserves_unequal_pdf_column_widths_in_docx -v
+& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export.MultiColumnExportTest.test_preserves_unequal_pdf_column_widths_in_docx -v
 ```
 
 Expected: 仍可能因 writer 等寬而 FAIL，但欄寬比例與兩張圖片欄位 assertion 已通過。
@@ -128,7 +128,7 @@ def _write_column_table(
 Run:
 
 ```powershell
-E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export.MultiColumnExportTest.test_preserves_unequal_pdf_column_widths_in_docx -v
+& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export.MultiColumnExportTest.test_preserves_unequal_pdf_column_widths_in_docx -v
 ```
 
 Expected: PASS。
@@ -138,7 +138,7 @@ Expected: PASS。
 Run from `office-export`:
 
 ```powershell
-E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest discover -s tests -v
+& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest discover -s tests -v
 ```
 
 Expected: 10 tests, 0 failures。

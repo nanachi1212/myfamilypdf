@@ -48,7 +48,7 @@ def test_preserves_three_pdf_columns_as_editable_docx_columns(self) -> None:
 - [x] **Step 3: 執行單一測試並確認 RED**
 
 ```powershell
-E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export.MultiColumnExportTest.test_preserves_three_pdf_columns_as_editable_docx_columns -v
+& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export.MultiColumnExportTest.test_preserves_three_pdf_columns_as_editable_docx_columns -v
 ```
 
 Expected: FAIL；目前擷取器只能回傳 1 或 2 欄。
@@ -83,7 +83,7 @@ column_boundaries: list[float] = field(default_factory=list)
 - [x] **Step 5: 執行三欄測試並確認 GREEN**
 
 ```powershell
-E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export.MultiColumnExportTest.test_preserves_three_pdf_columns_as_editable_docx_columns -v
+& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export.MultiColumnExportTest.test_preserves_three_pdf_columns_as_editable_docx_columns -v
 ```
 
 Expected: PASS。
@@ -91,7 +91,7 @@ Expected: PASS。
 - [x] **Step 6: 執行 Office Export 全套來源測試**
 
 ```powershell
-E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest discover -s tests -v
+& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest discover -s tests -v
 ```
 
 Expected: 11 tests, 0 failures；既有單欄、等寬雙欄、不等寬雙欄、圖片、表格與 CLI 均不退步。

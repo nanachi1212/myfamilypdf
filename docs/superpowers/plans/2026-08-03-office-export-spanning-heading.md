@@ -36,7 +36,7 @@ self.assertEqual(heading.text, "Full width heading")
 self.assertEqual(heading.column_span, 2)
 ```
 
-Run: `E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export -v`
+Run: `& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export -v`
 
 Expected: FAIL，因為 `TextBlock` 尚無 `column_span`，或標題被錯分到右欄。
 
@@ -66,7 +66,7 @@ column_candidates = [
 
 - [x] **Step 5: 重跑單一測試確認 GREEN**
 
-Run: `E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export -v`
+Run: `& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export -v`
 
 Expected: PASS，且頁面仍為雙欄、標題為 `column_span == 2`。
 
@@ -87,7 +87,7 @@ self.assertEqual(cells[1].text.splitlines(), ["Right top", "Right bottom"])
 self.assertEqual(report.paragraphs_exported, 5)
 ```
 
-Run: `E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export -v`
+Run: `& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export -v`
 
 Expected: FAIL，因為 writer 目前只在兩個欄位儲存格中尋找區塊。
 
@@ -107,7 +107,7 @@ leading_blocks = [
 
 - [x] **Step 3: 重跑單一測試確認 GREEN**
 
-Run: `E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export -v`
+Run: `& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export -v`
 
 Expected: PASS，DOCX 具有一個一般標題段落與一個雙欄表格。
 
@@ -117,7 +117,7 @@ Expected: PASS，DOCX 具有一個一般標題段落與一個雙欄表格。
 
 - [x] **Step 5: 執行全部 Office 測試與封裝 smoke**
 
-Run: `E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest discover -s tests -v`
+Run: `& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest discover -s tests -v`
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\office\build-office-export-helper.ps1`
 

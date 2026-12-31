@@ -48,7 +48,7 @@ self.assertEqual(
 )
 ```
 
-Run: `E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export -v`
+Run: `& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export -v`
 
 Expected: FAIL；舊排序會把兩個跨欄標題都放在所有欄本文之前。
 
@@ -76,7 +76,7 @@ for spanning in spanning_positions:
 
 - [x] **Step 4: 重跑單一測試確認抽取 GREEN**
 
-Run: `E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export -v`
+Run: `& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export -v`
 
 Expected: 抽取順序斷言通過；DOCX 斷言仍會因只有一個雙欄表格而失敗。
 
@@ -124,9 +124,9 @@ paragraphs_exported += _write_column_table(document, pending_columns)
 
 - [x] **Step 3: 單一測試 GREEN 後執行全部 Office 測試**
 
-Run: `E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest tests.test_multicolumn_export -v`
+Run: `& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest tests.test_multicolumn_export -v`
 
-Run: `E:\CodexProject\FamilyPDF-tools\office-export-venv\Scripts\python.exe -m unittest discover -s tests -v`
+Run: `& "$env:FAMILYPDF_TOOLS_ROOT\office-export-venv\Scripts\python.exe" -m unittest discover -s tests -v`
 
 Expected: 中段標題、兩個雙欄表格及 10 個可編輯段落通過；Office Python 8/8 全部 PASS。
 

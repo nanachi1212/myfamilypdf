@@ -4,14 +4,14 @@
 
 ## 結果
 
-Phase 0 baseline configure/build 立即需要的 Qt 與 vcpkg 已安裝在 `E:\Codex project\FamilyPDF-tools`。本次沒有執行 PDF4QT configure 或 build，也沒有安裝 WiX Toolset 或 Tesseract。
+Phase 0 baseline configure/build 立即需要的 Qt 與 vcpkg 已安裝在 `<tools-root>`（預設是與 repository 同層的 `FamilyPDF-tools`，可用 `FAMILYPDF_TOOLS_ROOT` 指定）。本次沒有執行 PDF4QT configure 或 build，也沒有安裝 WiX Toolset 或 Tesseract。
 
 | 工具 | 固定版本或基線 | 實際路徑 | 實際大小 |
 | --- | --- | --- | ---: |
-| Qt | 6.9.1，`win64_msvc2022_64` | `E:\Codex project\FamilyPDF-tools\qt` | 2,560,774,752 bytes（約 2.38 GiB） |
-| aqtinstall | 3.3.0，local venv | `E:\Codex project\FamilyPDF-tools\aqt-3.3.0` | 28,252,860 bytes（約 26.94 MiB） |
-| vcpkg source | commit `6d9d7df564a1ccdaa994e4ad39ccd4a32360867b` | `E:\Codex project\FamilyPDF-tools\vcpkg` | 152,203,257 bytes（約 145.15 MiB） |
-| vcpkg executable | `2026-07-13-bf04c909169fdbb30821c02c6eb01f1cd1295d05` | `E:\Codex project\FamilyPDF-tools\vcpkg\vcpkg.exe` | 包含於上列 vcpkg 大小 |
+| Qt | 6.9.1，`win64_msvc2022_64` | `<tools-root>\qt` | 2,560,774,752 bytes（約 2.38 GiB） |
+| aqtinstall | 3.3.0，local venv | `<tools-root>\aqt-3.3.0` | 28,252,860 bytes（約 26.94 MiB） |
+| vcpkg source | commit `6d9d7df564a1ccdaa994e4ad39ccd4a32360867b` | `<tools-root>\vcpkg` | 152,203,257 bytes（約 145.15 MiB） |
+| vcpkg executable | `2026-07-13-bf04c909169fdbb30821c02c6eb01f1cd1295d05` | `<tools-root>\vcpkg\vcpkg.exe` | 包含於上列 vcpkg 大小 |
 
 安裝沒有修改全域 `PATH`、Registry 或 system Python。aqtinstall 使用自己的 virtual environment。
 
@@ -38,11 +38,11 @@ Qt 6.9.1 是 repository 已明確使用、與 Windows CI 的 Qt 6.9.0 同一 min
 
 ## 安裝與重跑
 
-從 `E:\CodexProject\FamilyPDF` 執行：
+從 repository 根目錄執行：
 
 ```powershell
-$env:PATH = 'E:\rtk-develop;' + $env:PATH
-& 'C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe' `
+$env:PATH = '<rtk 安裝目錄>;' + $env:PATH
+& "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" `
   -NoProfile `
   -ExecutionPolicy Bypass `
   -File '.\scripts\phase0\install-build-toolchain.ps1'
@@ -75,7 +75,7 @@ qtpaths.exe --qt-version
 6.9.1
 
 Qt6Config.cmake
-E:\Codex project\FamilyPDF-tools\qt\6.9.1\msvc2022_64\lib\cmake\Qt6\Qt6Config.cmake
+<tools-root>\qt\6.9.1\msvc2022_64\lib\cmake\Qt6\Qt6Config.cmake
 
 vcpkg.exe version
 vcpkg package management program version 2026-07-13-bf04c909169fdbb30821c02c6eb01f1cd1295d05
@@ -87,21 +87,21 @@ git rev-parse HEAD
 實際 executable：
 
 ```text
-E:\Codex project\FamilyPDF-tools\qt\6.9.1\msvc2022_64\bin\qmake.exe
-E:\Codex project\FamilyPDF-tools\qt\6.9.1\msvc2022_64\bin\qtpaths.exe
-E:\Codex project\FamilyPDF-tools\vcpkg\vcpkg.exe
+<tools-root>\qt\6.9.1\msvc2022_64\bin\qmake.exe
+<tools-root>\qt\6.9.1\msvc2022_64\bin\qtpaths.exe
+<tools-root>\vcpkg\vcpkg.exe
 ```
 
 Qt CMake prefix：
 
 ```text
-E:\Codex project\FamilyPDF-tools\qt\6.9.1\msvc2022_64
+<tools-root>\qt\6.9.1\msvc2022_64
 ```
 
 vcpkg toolchain file：
 
 ```text
-E:\Codex project\FamilyPDF-tools\vcpkg\scripts\buildsystems\vcpkg.cmake
+<tools-root>\vcpkg\scripts\buildsystems\vcpkg.cmake
 ```
 
 從 toolchain presence 與 package-path 驗證結果來看，可以進入後續 configure task。後續 configure 必須在該 process 明確設定 Qt prefix、`PDF4QT_QT_ROOT` 與 vcpkg toolchain path；本安裝腳本刻意不建立全域環境變數。vcpkg manifest dependencies 尚未預先安裝，會由後續 manifest-mode configure/install 階段解析。
@@ -116,7 +116,7 @@ E:\Codex project\FamilyPDF-tools\vcpkg\scripts\buildsystems\vcpkg.cmake
 所有本 task 的工具都在單一隔離目錄。確認沒有程序正在使用後，刪除以下目錄即可完整 rollback：
 
 ```text
-E:\Codex project\FamilyPDF-tools
+<tools-root>
 ```
 
 不需要清理全域 `PATH`、Registry 或 system Python，因為本次未修改它們。
@@ -124,7 +124,7 @@ E:\Codex project\FamilyPDF-tools
 ## 失敗紀錄與 concerns
 
 - 沙盒內網路預設阻擋 GitHub；依已核准的官方工具下載範圍，安裝改以授權網路執行。
-- 初版 vcpkg clone 使用 `--no-checkout`，Git 將空 worktree 顯示為大量 deleted。保護檢查在 bootstrap 前中止；只刪除該新建、未完成的 `E:\CodexProject\FamilyPDF-tools\vcpkg` 後，腳本改為 normal clone 並成功 bootstrap。Qt 與 aqt 目錄未刪除。
+- 初版 vcpkg clone 使用 `--no-checkout`，Git 將空 worktree 顯示為大量 deleted。保護檢查在 bootstrap 前中止；只刪除該新建、未完成的 `<tools-root>\vcpkg` 後，腳本改為 normal clone 並成功 bootstrap。Qt 與 aqt 目錄未刪除。
 - upstream manifest 沒有 `builtin-baseline`；本 task 的 exact vcpkg commit pin 位於安裝腳本。若日後要更新 ports，必須明確更新此 commit、重新驗證依賴，再提交變更。
 - aqtinstall 本身已固定 3.3.0，但其 PyPI transitive dependencies 沒有另建 hash lock。它們只用於取得固定 Qt 6.9.1 archives；若需要離線或 byte-for-byte Python environment reproduction，應另建立 wheelhouse 與 hash-locked requirements。
 - 本文件記錄的是當時的工具鏈階段；後續 configure、build 與 3/3 測試皆已完成，請見 `upstream-build.md` 與 Phase 1 驗證文件。

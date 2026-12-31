@@ -6,7 +6,7 @@
 
 關閉所有 FamilyPDF 視窗後，直接執行：
 
-`E:\CodexProject\FamilyPDF\dist\FamilyPDF-Full-Setup-x64.exe`
+`FamilyPDF-Full-Setup-x64.exe`
 
 安裝程式會辨識原本的 FamilyPDF AppId，沿用舊版安裝目錄、開始功能表群組、語言及安裝工作選項，再將程式升級到 0.2.3。
 
@@ -31,10 +31,10 @@
 - 檔案大小：`69,629,116 bytes`
 - SHA-256：`5E2E59B07F0BDD668B767C9C55ED1F2819BB1E5FF1E44DFD828AB9FABD26B705`
 
-可用 PowerShell 自行核對：
+在安裝檔所在的資料夾，可用 PowerShell 自行核對：
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath 'E:\CodexProject\FamilyPDF\dist\FamilyPDF-Full-Setup-x64.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\FamilyPDF-Full-Setup-x64.exe'
 ```
 
 ## 實測範圍
