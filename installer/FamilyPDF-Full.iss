@@ -96,6 +96,8 @@ Name: "pdfshell"; Description: "{cm:PdfShellTask}"; GroupDescription: "{cm:Windo
 [Files]
 Source: "{#BasePackageDir}\*"; DestDir: "{app}"; Excludes: "portable.mode"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: core
 Source: "{#OcrPackageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: ocr
+Source: "..\assets\morandi\pdf-compare-app-icon.ico"; DestDir: "{app}"; DestName: "FamilyPDF-Compare.ico"; Flags: ignoreversion; Components: core
+Source: "..\assets\morandi\pdf-ocr-app-icon.ico"; DestDir: "{app}"; DestName: "FamilyPDF-OCR.ico"; Flags: ignoreversion; Components: ocr
 
 #ifndef VerificationBuild
 [Registry]
@@ -112,8 +114,8 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.chm\shell\FamilyPD
 
 [Icons]
 Name: "{group}\FamilyPDF 編輯器"; Filename: "{app}\Pdf4QtEditor.exe"; WorkingDir: "{app}"; IconFilename: "{app}\FamilyPDF.ico"
-Name: "{group}\{cm:CompareShortcut}"; Filename: "{app}\Pdf4QtDiff.exe"; WorkingDir: "{app}"
-Name: "{group}\FamilyPDF OCR Language Repair"; Filename: "{app}\Install-FamilyPDF-OCR-Languages.cmd"; WorkingDir: "{app}"; Components: ocr
+Name: "{group}\{cm:CompareShortcut}"; Filename: "{app}\Pdf4QtDiff.exe"; WorkingDir: "{app}"; IconFilename: "{app}\FamilyPDF-Compare.ico"
+Name: "{group}\FamilyPDF OCR Language Repair"; Filename: "{app}\Install-FamilyPDF-OCR-Languages.cmd"; WorkingDir: "{app}"; IconFilename: "{app}\FamilyPDF-OCR.ico"; Components: ocr
 Name: "{autodesktop}\FamilyPDF"; Filename: "{app}\Pdf4QtEditor.exe"; WorkingDir: "{app}"; IconFilename: "{app}\FamilyPDF.ico"; Tasks: desktopicon
 
 [Run]

@@ -84,6 +84,7 @@ Name: "pdfshell"; Description: "{cm:PdfShellTask}"; GroupDescription: "{cm:Windo
 
 [Files]
 Source: "..\dist\FamilyPDF-windows-x64\*"; DestDir: "{app}"; Excludes: "portable.mode"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\assets\morandi\pdf-compare-app-icon.ico"; DestDir: "{app}"; DestName: "FamilyPDF-Compare.ico"; Flags: ignoreversion
 
 #ifndef VerificationBuild
 #ifndef UpgradeVerificationBuild
@@ -106,7 +107,7 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.chm\shell\FamilyPD
 #ifndef ShellVerificationBuild
 [Icons]
 Name: "{group}\FamilyPDF 編輯器"; Filename: "{app}\Pdf4QtEditor.exe"; WorkingDir: "{app}"; IconFilename: "{app}\FamilyPDF.ico"
-Name: "{group}\{cm:CompareShortcut}"; Filename: "{app}\Pdf4QtDiff.exe"; WorkingDir: "{app}"
+Name: "{group}\{cm:CompareShortcut}"; Filename: "{app}\Pdf4QtDiff.exe"; WorkingDir: "{app}"; IconFilename: "{app}\FamilyPDF-Compare.ico"
 Name: "{autodesktop}\FamilyPDF"; Filename: "{app}\Pdf4QtEditor.exe"; WorkingDir: "{app}"; IconFilename: "{app}\FamilyPDF.ico"; Tasks: desktopicon
 
 [Run]

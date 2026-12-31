@@ -48,8 +48,9 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
 Source: "..\dist\FamilyPDF-OCR-Plugin-windows-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\assets\morandi\pdf-ocr-app-icon.ico"; DestDir: "{app}"; DestName: "FamilyPDF-OCR.ico"; Flags: ignoreversion
 
 #if !defined(VerificationBuild) && !defined(StandaloneSmokeBuild)
 [Icons]
-Name: "{group}\FamilyPDF OCR Language Repair"; Filename: "{app}\Install-FamilyPDF-OCR-Languages.cmd"; WorkingDir: "{app}"
+Name: "{group}\FamilyPDF OCR Language Repair"; Filename: "{app}\Install-FamilyPDF-OCR-Languages.cmd"; WorkingDir: "{app}"; IconFilename: "{app}\FamilyPDF-OCR.ico"
 #endif
