@@ -353,6 +353,24 @@ void PDFWidgetUtils::setDarkTheme(bool isLightTheme, bool isDarkTheme)
     )").arg(surface, elevated, border, text, muted, accent, accentSurface));
 }
 
+QColor PDFWidgetUtils::convertTextColorForDarkTheme(const QColor& color)
+{
+    constexpr float MINIMAL_LIGHTNESS = 0.6f;
+
+    const QColor hslColor = color.toHsl();
+    if (!color.isValid() || hslColor.lightnessF() <= 0.0f)
+    {
+        return QColor();
+    }
+
+    if (hslColor.lightnessF() < MINIMAL_LIGHTNESS)
+    {
+        return QColor::fromHslF(hslColor.hslHueF(), hslColor.hslSaturationF(), MINIMAL_LIGHTNESS).toRgb();
+    }
+
+    return color;
+}
+
 bool PDFWidgetUtils::isDarkTheme()
 {
     Qt::ColorScheme colorScheme = QApplication::styleHints()->colorScheme();

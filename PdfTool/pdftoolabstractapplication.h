@@ -171,6 +171,12 @@ struct PDFToolOptions
     pdf::PDFRedact::Options redactOptions = {};
     QString redactedDocument;
 
+    // For option 'Outline'
+    QString outlineFile;
+
+    // For option 'OutlineImport'
+    QString outlineOutputDocument;
+
     // For option 'Encrypt'
     pdf::PDFSecurityHandlerFactory::Algorithm encryptionAlgorithm = pdf::PDFSecurityHandlerFactory::Algorithm::AES_256;
     pdf::PDFSecurityHandlerFactory::EncryptContents encryptionContents = pdf::PDFSecurityHandlerFactory::EncryptContents::All;
@@ -265,6 +271,8 @@ public:
         Encrypt                         = 0x00800000,       ///< Encryption settings
         Diff                            = 0x01000000,       ///< Diff settings (compare documents)
         Redact                          = 0x02000000,       ///< Settings for Redact tool
+        Outline                         = 0x04000000,       ///< Json file with document outline (bookmarks)
+        OutlineImport                   = 0x08000000,       ///< Settings for outline import tool
     };
     Q_DECLARE_FLAGS(Options, Option)
 

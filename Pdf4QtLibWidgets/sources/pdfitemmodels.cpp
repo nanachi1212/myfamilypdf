@@ -389,12 +389,13 @@ QVariant PDFOutlineTreeItemModel::data(const QModelIndex& index, int role) const
 
         case Qt::ForegroundRole:
         {
-            // We do not set item color if the dark theme is set
+            const QColor textColor = outlineItem->getTextColor();
             if (pdf::PDFWidgetUtils::isDarkTheme())
             {
-                return QVariant();
+                const QColor darkThemeColor = pdf::PDFWidgetUtils::convertTextColorForDarkTheme(textColor);
+                return darkThemeColor.isValid() ? QVariant(QBrush(darkThemeColor)) : QVariant();
             }
-            return QBrush(outlineItem->getTextColor());
+            return QBrush(textColor);
         }
 
         case Qt::FontRole:

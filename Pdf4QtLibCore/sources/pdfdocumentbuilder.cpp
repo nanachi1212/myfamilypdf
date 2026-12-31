@@ -2215,8 +2215,11 @@ PDFObjectReference PDFDocumentBuilder::createOutlineItem(const PDFOutlineItem* r
         // Color
         if (root->getTextColor().isValid() && root->getTextColor() != Qt::black)
         {
+            // Outline item color must always have three components (even if it is gray),
+            // so we can't use annotation color here.
+            const QColor textColor = root->getTextColor().toRgb();
             objectBuilder.beginDictionaryItem("C");
-            objectBuilder << root->getTextColor();
+            objectBuilder << std::initializer_list<PDFReal>{ textColor.redF(), textColor.greenF(), textColor.blueF() };
             objectBuilder.endDictionaryItem();
         }
 

@@ -195,6 +195,16 @@ void PDFToolAbstractApplication::initializeCommandLineParser(QCommandLineParser*
         parser->addOption(QCommandLineOption("redact-copy-outline", "Copy source outline into the redacted document."));
     }
 
+    if (optionFlags.testFlag(Outline))
+    {
+        parser->addPositionalArgument("outlinefile", "Json file with document outline (bookmarks).");
+    }
+
+    if (optionFlags.testFlag(OutlineImport))
+    {
+        parser->addPositionalArgument("outputdocument", "Output document filename.");
+    }
+
     if (optionFlags.testFlag(SignatureVerification))
     {
         parser->addOption(QCommandLineOption("ver-no-user-cert", "Disable user certificate store."));
@@ -469,6 +479,16 @@ PDFToolOptions PDFToolAbstractApplication::getOptions(QCommandLineParser* parser
         {
             options.redactOptions |= pdf::PDFRedact::CopyOutline;
         }
+    }
+
+    if (optionFlags.testFlag(Outline))
+    {
+        options.outlineFile = positionalArguments.size() >= 2 ? positionalArguments[1] : QString();
+    }
+
+    if (optionFlags.testFlag(OutlineImport))
+    {
+        options.outlineOutputDocument = positionalArguments.size() >= 3 ? positionalArguments[2] : QString();
     }
 
     if (optionFlags.testFlag(Separate))
