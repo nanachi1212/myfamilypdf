@@ -2,7 +2,7 @@
 
 本檔記錄 FamilyPDF 自有功能版本；內嵌的上游 PDF4QT About 版本仍為 1.6.0.0。
 
-## [Unreleased]
+## [0.2.5-beta] - 2027-01-01
 
 ### Fixed
 
@@ -129,5 +129,6 @@
 [0.2.2-beta]: https://github.com/nanachi1212/myfamilypdf/releases/tag/v0.2.2-beta
 [0.2.3-beta]: https://github.com/nanachi1212/myfamilypdf/releases/tag/v0.2.3-beta
 [0.2.4-beta]: https://github.com/nanachi1212/myfamilypdf/releases/tag/v0.2.4-beta
+[0.2.5-beta]: https://github.com/nanachi1212/myfamilypdf/releases/tag/v0.2.5-beta
 
 - Viewer 關閉文件時先解除 PDF view 綁定，避免 teardown 期間的 Qt 例外；右鍵選單與 standalone smoke test 已納入 CI。
