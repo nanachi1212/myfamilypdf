@@ -106,6 +106,17 @@ if(NOT PDF4QT_BUILD_ONLY_CORE_LIBRARY)
     target_link_libraries(UnitTestsDrawSpace PRIVATE Pdf4QtLibWidgets Qt6::Widgets)
     set_tests_properties(UnitTestsDrawSpace PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 120)
 
+    # PdfTool is an executable, so its outline json converter is compiled into the test.
+    add_familypdf_qt_test(UnitTestsOutline tst_outlinetest.cpp)
+    target_sources(UnitTestsOutline PRIVATE
+        ../PdfTool/pdfoutlinejson.cpp
+        ../PdfTool/pdfoutlinejson.h)
+    target_include_directories(UnitTestsOutline PRIVATE ../PdfTool)
+    target_link_libraries(UnitTestsOutline PRIVATE Pdf4QtLibWidgets Qt6::Widgets)
+    target_compile_definitions(UnitTestsOutline PRIVATE PDFTOOL_PATH="$<TARGET_FILE:PdfTool>")
+    add_dependencies(UnitTestsOutline PdfTool)
+    set_tests_properties(UnitTestsOutline PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 120)
+
     add_familypdf_qt_test(UnitTestsImageOptimizerDialog tst_imageoptimizerdialogtest.cpp)
     # This internal dialog is not exported by the Windows GUI DLL.
     target_sources(UnitTestsImageOptimizerDialog PRIVATE

@@ -43,6 +43,10 @@ add_executable(PdfTool
     pdftoolinfostructuretree.cpp 
     pdftoolinkcoverage.cpp 
     pdftooloptimize.cpp 
+    pdftooloutline.cpp
+    pdftooloutline.h
+    pdfoutlinejson.cpp
+    pdfoutlinejson.h
     pdftoolrender.cpp 
     pdftoolremoveexternallinks.cpp
     pdftoolremoveexternallinks.h

@@ -101,6 +101,11 @@ void PDFOutlineItem::parseImpl(const PDFObjectStorage* storage,
 
         PDFDocumentDataLoaderDecorator loader(storage);
         std::vector<PDFReal> colors = loader.readNumberArrayFromDictionary(dictionary, "C", { 0.0, 0.0, 0.0 });
+        if (colors.size() == 1)
+        {
+            // Older versions of this library wrote gray color as single component
+            colors.resize(3, colors.front());
+        }
         colors.resize(3, 0.0);
         currentOutlineItem->setTextColor(QColor::fromRgbF(colors[0], colors[1], colors[2]));
         PDFInteger flag = loader.readIntegerFromDictionary(dictionary, "F", 0);

@@ -71,6 +71,12 @@ public:
     /// Returns true if the dark theme is currently set for the application.
     static bool isDarkTheme();
 
+    /// Converts document defined text color for use in a dark theme. Black is considered
+    /// as default color, and invalid color is returned, which means, that text color of
+    /// the theme should be used. Colors too dark to be readable are lightened.
+    /// \param color Text color
+    static QColor convertTextColorForDarkTheme(const QColor& color);
+
     /// Converts an action's icon for use in a dark theme.
     /// \param action Pointer to the QAction to be converted.
     /// \param iconSize The size of the action's icon.
