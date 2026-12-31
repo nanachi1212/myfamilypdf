@@ -31,6 +31,32 @@
 namespace pdf
 {
 
+/// Reads JavaScript from the string or from the stream. If stream is damaged
+/// and it can't be decoded, then empty script is returned.
+static QString readJavaScript(const PDFObjectStorage* storage, const PDFObject& object)
+{
+    const PDFObject& scriptObject = storage->getObject(object);
+
+    if (scriptObject.isString())
+    {
+        return PDFEncoding::convertTextString(scriptObject.getString());
+    }
+
+    if (scriptObject.isStream())
+    {
+        try
+        {
+            return PDFEncoding::convertTextString(storage->getDecodedStream(scriptObject.getStream()));
+        }
+        catch (const PDFException&)
+        {
+            return QString();
+        }
+    }
+
+    return QString();
+}
+
 PDFActionPtr PDFAction::parse(const PDFObjectStorage* storage, PDFObject object)
 {
     std::set<PDFObjectReference> usedReferences;
@@ -74,7 +100,8 @@ PDFActionPtr PDFAction::parseImpl(const PDFObjectStorage* storage, PDFObject obj
 
     if (!object.isDictionary())
     {
-        throw PDFException(PDFTranslationContext::tr("Invalid action."));
+        // Damaged document - invalid action is ignored, as if it was not defined at all
+        return PDFActionPtr();
     }
 
     PDFDocumentDataLoaderDecorator loader(storage);
@@ -275,15 +302,7 @@ PDFActionPtr PDFAction::parseImpl(const PDFObjectStorage* storage, PDFObject obj
         {
             rendition = PDFRendition::parse(storage, dictionary->get("R"));
         }
-        PDFObject javascriptObject = storage->getObject(dictionary->get("JS"));
-        if (javascriptObject.isString())
-        {
-            javascript = PDFEncoding::convertTextString(javascriptObject.getString());
-        }
-        else if (javascriptObject.isStream())
-        {
-            javascript = PDFEncoding::convertTextString(storage->getDecodedStream(javascriptObject.getStream()));
-        }
+        javascript = readJavaScript(storage, dictionary->get("JS"));
 
         return PDFActionPtr(new PDFActionRendition(qMove(rendition), annotation, operation, qMove(javascript)));
     }
@@ -297,17 +316,7 @@ PDFActionPtr PDFAction::parseImpl(const PDFObjectStorage* storage, PDFObject obj
     }
     else if (name == "JavaScript")
     {
-        QByteArray textJavaScript;
-        const PDFObject& javaScriptObject = storage->getObject(dictionary->get("JS"));
-        if (javaScriptObject.isString())
-        {
-            textJavaScript = javaScriptObject.getString();
-        }
-        else if (javaScriptObject.isStream())
-        {
-            textJavaScript = storage->getDecodedStream(javaScriptObject.getStream());
-        }
-        return PDFActionPtr(new PDFActionJavaScript(PDFEncoding::convertTextString(textJavaScript)));
+        return PDFActionPtr(new PDFActionJavaScript(readJavaScript(storage, dictionary->get("JS"))));
     }
     else if (name == "RichMediaExecute")
     {

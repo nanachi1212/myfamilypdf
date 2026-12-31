@@ -20,6 +20,8 @@ class FormBuilderTest : public QObject
 private slots:
     void textAndCheckBoxFieldsRoundTrip();
     void radioAndChoiceFieldsRoundTrip();
+    void damagedFormIsParsed_data();
+    void damagedFormIsParsed();
 };
 
 void FormBuilderTest::textAndCheckBoxFieldsRoundTrip()
@@ -281,6 +283,101 @@ void FormBuilderTest::radioAndChoiceFieldsRoundTrip()
              (std::vector<pdf::PDFInteger>{ 0, 1 }));
     QCOMPARE(loader.readTextStringList(restoredList->getValue()),
              (QStringList{ QStringLiteral("tw"), QStringLiteral("cn") }));
+}
+
+void FormBuilderTest::damagedFormIsParsed_data()
+{
+    // Objects 1 - 3 are catalog, page tree and page, following objects are defined here
+    QTest::addColumn<QByteArray>("fields");
+    QTest::addColumn<QByteArray>("annotations");
+    QTest::addColumn<QByteArrayList>("objects");
+    QTest::addColumn<int>("fieldCount");
+
+    const QByteArray widget = " /Subtype /Widget /Rect [10 10 100 30] >>";
+
+    QTest::newRow("valid form") << QByteArray("4 0 R") << QByteArray("5 0 R")
+                                << QByteArrayList{ "<< /FT /Tx /T (a) /Kids [5 0 R] >>", "<< /T (b) /Parent 4 0 R" + widget } << 2;
+    QTest::newRow("rogue field") << QByteArray() << QByteArray("4 0 R")
+                                 << QByteArrayList{ "<< /FT /Tx /T (a)" + widget } << 1;
+    QTest::newRow("missing annotation") << QByteArray() << QByteArray("99 0 R") << QByteArrayList() << 0;
+    QTest::newRow("null annotation") << QByteArray() << QByteArray("4 0 R") << QByteArrayList{ "null" } << 0;
+    QTest::newRow("annotation is not a dictionary") << QByteArray() << QByteArray("4 0 R") << QByteArrayList{ "5" } << 0;
+    QTest::newRow("missing field") << QByteArray("99 0 R") << QByteArray() << QByteArrayList() << 0;
+    QTest::newRow("field is its own kid") << QByteArray("4 0 R") << QByteArray()
+                                          << QByteArrayList{ "<< /FT /Tx /T (a) /Parent 4 0 R /Kids [4 0 R] >>" } << 1;
+    QTest::newRow("cycle of two fields") << QByteArray("4 0 R") << QByteArray()
+                                         << QByteArrayList{ "<< /T (a) /Parent 5 0 R /Kids [5 0 R] >>", "<< /T (b) /Parent 4 0 R /Kids [4 0 R] >>" } << 2;
+    QTest::newRow("invalid action") << QByteArray("4 0 R") << QByteArray("4 0 R")
+                                    << QByteArrayList{ "<< /FT /Btn /T (a) /A 5" + widget } << 1;
+    QTest::newRow("invalid additional action") << QByteArray("4 0 R") << QByteArray("4 0 R")
+                                               << QByteArrayList{ "<< /FT /Btn /T (a) /AA << /U (x) >>" + widget } << 1;
+
+    QTest::newRow("root field listed twice") << QByteArray("4 0 R 4 0 R") << QByteArray()
+                                             << QByteArrayList{ "<< /FT /Tx /T (a) /Kids [5 0 R] >>", "<< /T (b) /Parent 4 0 R >>" } << 2;
+
+    const QByteArray damagedStream = "<< /Length 8 /Filter /FlateDecode >>\nstream\nnotflate\nendstream";
+    QTest::newRow("damaged script") << QByteArray("4 0 R") << QByteArray("4 0 R")
+                                    << QByteArrayList{ "<< /FT /Btn /T (a) /A << /S /JavaScript /JS 5 0 R >>" + widget, damagedStream } << 1;
+    QTest::newRow("damaged rendition script") << QByteArray("4 0 R") << QByteArray("4 0 R")
+                                              << QByteArrayList{ "<< /FT /Btn /T (a) /A << /S /Rendition /JS 5 0 R >>" + widget, damagedStream } << 1;
+
+    // Every field references next field twice, so number of paths is exponential
+    QByteArrayList repeatedKids;
+    // Chain of fields, which is too deep to be processed recursively
+    QByteArrayList deepKids;
+    for (int i = 5; i < 45; ++i)
+    {
+        const QByteArray kid = QByteArray::number(i) + " 0 R";
+        repeatedKids << "<< /T (a) /Parent 4 0 R /Kids [" + kid + " " + kid + "] >>";
+    }
+    repeatedKids << "<< /FT /Tx /T (a) /Parent 4 0 R >>";
+    for (int i = 5; i < 8000; ++i)
+    {
+        deepKids << "<< /T (a) /Parent 4 0 R /Kids [" + QByteArray::number(i) + " 0 R] >>";
+    }
+    deepKids << "<< /FT /Tx /T (a) /Parent 4 0 R >>";
+    QTest::newRow("repeated kids") << QByteArray("4 0 R") << QByteArray() << repeatedKids << 41;
+    QTest::newRow("too deep kids") << QByteArray("4 0 R") << QByteArray() << deepKids << 100;
+}
+
+void FormBuilderTest::damagedFormIsParsed()
+{
+    QFETCH(QByteArray, fields);
+    QFETCH(QByteArray, annotations);
+    QFETCH(QByteArrayList, objects);
+    QFETCH(int, fieldCount);
+
+    objects.prepend("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [" + annotations + "] >>");
+    objects.prepend("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+    objects.prepend("<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [" + fields + "] >> >>");
+
+    QByteArray data = "%PDF-1.7\n";
+    QByteArray table = "0000000000 65535 f \n";
+    for (qsizetype i = 0; i < objects.size(); ++i)
+    {
+        table += QByteArray::number(data.size()).rightJustified(10, '0') + " 00000 n \n";
+        data += QByteArray::number(i + 1) + " 0 obj\n" + objects[i] + "\nendobj\n";
+    }
+    const QByteArray size = QByteArray::number(objects.size() + 1);
+    const QByteArray tableOffset = QByteArray::number(data.size());
+    data += "xref\n0 " + size + "\n" + table + "trailer\n<< /Size " + size + " /Root 1 0 R >>\nstartxref\n" + tableOffset + "\n%%EOF\n";
+
+    pdf::PDFDocumentReader reader(nullptr, nullptr, false, false);
+    const pdf::PDFDocument document = reader.readFromBuffer(data);
+    QCOMPARE(reader.getReadingResult(), pdf::PDFDocumentReader::Result::OK);
+
+    const pdf::PDFForm form = pdf::PDFForm::parse(&document, document.getCatalog()->getFormObject());
+    QVERIFY(form.isAcroForm());
+
+    int count = 0;
+    form.apply([&count](const pdf::PDFFormField* field) { ++count; QVERIFY(field); });
+    QCOMPARE(count, fieldCount);
+
+    // Annotations are parsed, when page is drawn
+    for (const pdf::PDFObjectReference& annotation : document.getCatalog()->getPage(0)->getAnnotations())
+    {
+        pdf::PDFAnnotation::parse(&document.getStorage(), annotation);
+    }
 }
 
 QTEST_MAIN(FormBuilderTest)

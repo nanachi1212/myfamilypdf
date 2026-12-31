@@ -39,9 +39,17 @@ PDFForm PDFForm::parse(const PDFDocument* document, PDFObject object)
 
         std::vector<PDFObjectReference> fieldRoots = loader.readReferenceArrayFromDictionary(formDictionary, "Fields");
         form.m_formFields.reserve(fieldRoots.size());
+        std::set<PDFObjectReference> visitedRoots;
         for (const PDFObjectReference& fieldRootReference : fieldRoots)
         {
-            form.m_formFields.emplace_back(PDFFormField::parse(&document->getStorage(), fieldRootReference, nullptr));
+            if (!visitedRoots.insert(fieldRootReference).second)
+            {
+                // Damaged document - root field is listed multiple times
+                continue;
+            }
+
+            std::set<PDFObjectReference> visitedFields;
+            form.m_formFields.emplace_back(PDFFormField::parse(&document->getStorage(), fieldRootReference, nullptr, visitedFields));
         }
 
         form.m_formType = FormType::AcroForm;
@@ -75,6 +83,12 @@ PDFForm PDFForm::parse(const PDFDocument* document, PDFObject object)
             {
                 const PDFDictionary* annotationDictionary = document->getDictionaryFromObject(document->getObjectByReference(annotationReference));
 
+                if (!annotationDictionary)
+                {
+                    // Annotation doesn't exist, or it is not a dictionary
+                    continue;
+                }
+
                 if (form.m_widgetToFormField.count(annotationReference))
                 {
                     // This widget/form field is already present
@@ -85,7 +99,8 @@ PDFForm PDFForm::parse(const PDFDocument* document, PDFObject object)
                     !annotationDictionary->hasKey("Kids"))
                 {
                     rogueFieldFound = true;
-                    form.m_formFields.emplace_back(PDFFormField::parse(&document->getStorage(), annotationReference, nullptr));
+                    std::set<PDFObjectReference> visitedFields;
+                    form.m_formFields.emplace_back(PDFFormField::parse(&document->getStorage(), annotationReference, nullptr, visitedFields));
                 }
             }
         }
@@ -216,9 +231,27 @@ void PDFFormField::modify(const std::function<void (PDFFormField*)>& functor)
     }
 }
 
-PDFFormFieldPointer PDFFormField::parse(const PDFObjectStorage* storage, PDFObjectReference reference, PDFFormField* parentField)
+PDFFormFieldPointer PDFFormField::parse(const PDFObjectStorage* storage,
+                                        PDFObjectReference reference,
+                                        PDFFormField* parentField,
+                                        std::set<PDFObjectReference>& visitedFields)
 {
+    // Real documents have only few levels of fields. Limit prevents stack overflow
+    // in damaged documents, both here, and in functions traversing the field tree.
+    constexpr size_t MAXIMAL_FIELD_DEPTH = 100;
+
     PDFFormFieldPointer result;
+
+    size_t depth = 0;
+    for (const PDFFormField* field = parentField; field; field = field->m_parentField)
+    {
+        ++depth;
+    }
+
+    if (depth >= MAXIMAL_FIELD_DEPTH || !visitedFields.insert(reference).second)
+    {
+        return result;
+    }
 
     if (const PDFDictionary* fieldDictionary = storage->getDictionaryFromObject(storage->getObjectByReference(reference)))
     {
@@ -330,7 +363,10 @@ PDFFormFieldPointer PDFFormField::parse(const PDFObjectStorage* storage, PDFObje
                     if (isField)
                     {
                         // This is form field (potentially merged with widget)
-                        formField->m_childFields.emplace_back(PDFFormField::parse(storage, kid, formField));
+                        if (PDFFormFieldPointer childField = PDFFormField::parse(storage, kid, formField, visitedFields))
+                        {
+                            formField->m_childFields.emplace_back(qMove(childField));
+                        }
                     }
                     else if (isWidget)
                     {

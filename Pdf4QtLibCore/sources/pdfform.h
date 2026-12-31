@@ -33,6 +33,7 @@
 
 #include <optional>
 #include <map>
+#include <set>
 
 namespace pdf
 {
@@ -231,7 +232,9 @@ public:
     /// \param storage Storage
     /// \param reference Field reference
     /// \param parentField Parent field (or nullptr, if it is root field)
-    static PDFFormFieldPointer parse(const PDFObjectStorage* storage, PDFObjectReference reference, PDFFormField* parentField);
+    /// \param visitedFields Fields already visited in the field tree. Each field is parsed
+    ///        only once, so damaged document with cycle in the tree can't cause infinite recursion.
+    static PDFFormFieldPointer parse(const PDFObjectStorage* storage, PDFObjectReference reference, PDFFormField* parentField, std::set<PDFObjectReference>& visitedFields);
 
     struct SetValueParameters
     {
@@ -321,7 +324,7 @@ public:
     virtual void resetValue(const ResetValueParameters& parameters) override;
 
 private:
-    friend PDFFormFieldPointer PDFFormField::parse(const PDFObjectStorage* storage, PDFObjectReference reference, PDFFormField* parentField);
+    friend PDFFormFieldPointer PDFFormField::parse(const PDFObjectStorage* storage, PDFObjectReference reference, PDFFormField* parentField, std::set<PDFObjectReference>& visitedFields);
 
     /// List of export names of 'On' state for radio buttons. In widget annotation's appearance
     /// dictionaries, state names are computer generated numbers (for example /1, /3, ...),
@@ -346,7 +349,7 @@ public:
     virtual void resetValue(const ResetValueParameters& parameters) override;
 
 private:
-    friend PDFFormFieldPointer PDFFormField::parse(const PDFObjectStorage* storage, PDFObjectReference reference, PDFFormField* parentField);
+    friend PDFFormFieldPointer PDFFormField::parse(const PDFObjectStorage* storage, PDFObjectReference reference, PDFFormField* parentField, std::set<PDFObjectReference>& visitedFields);
 
     /// Maximal length of text in the field. If zero,
     /// no maximal length is specified.
@@ -393,7 +396,7 @@ public:
     virtual void reloadValue(const PDFObjectStorage* storage, PDFObject parentValue) override;
 
 private:
-    friend PDFFormFieldPointer PDFFormField::parse(const PDFObjectStorage* storage, PDFObjectReference reference, PDFFormField* parentField);
+    friend PDFFormFieldPointer PDFFormField::parse(const PDFObjectStorage* storage, PDFObjectReference reference, PDFFormField* parentField, std::set<PDFObjectReference>& visitedFields);
 
     Options m_options;
     PDFInteger m_topIndex;
@@ -408,7 +411,7 @@ public:
     const PDFSignature& getSignature() const { return m_signature; }
 
 private:
-    friend PDFFormFieldPointer PDFFormField::parse(const PDFObjectStorage* storage, PDFObjectReference reference, PDFFormField* parentField);
+    friend PDFFormFieldPointer PDFFormField::parse(const PDFObjectStorage* storage, PDFObjectReference reference, PDFFormField* parentField, std::set<PDFObjectReference>& visitedFields);
 
     PDFSignature m_signature;
 };
