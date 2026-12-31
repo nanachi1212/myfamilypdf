@@ -4,13 +4,13 @@
 
 本文件只記錄目前機器的唯讀盤點結果；本階段沒有安裝依賴，也沒有執行專案 build。
 
-除非另有說明，下列命令區塊是盤點紀錄的正規化輸出：路徑只保留 `Get-Command ... | Select-Object -First 1 -ExpandProperty Source` 的結果，版本只保留辨識所需行；`MISSING` 代表對應探測命令沒有找到項目，不是工具本身輸出的文字。
+除非另有說明，下列命令區塊是盤點紀錄的正規化輸出：路徑只保留 `Get-Command ... | Select-Object -First 1 -ExpandProperty Source` 的結果，版本只保留辨識所需行；`MISSING` 代表對應探測命令沒有找到項目，不是工具本身輸出的文字。磁碟代號、使用者資料夾與本機專案位置已改為環境變數或 `<...>` 代稱。
 
 ## Repository baseline
 
 | 項目 | 實際結果 |
 | --- | --- |
-| Repository | `E:\CodexProject\FamilyPDF` |
+| Repository | `<repo>`（本機 clone 的根目錄） |
 | Branch | `codex/phase0-baseline` |
 | Upstream commit | `53cac7cea9eb99f317366745a74d14be5c3df964` |
 | Upstream commit date | `2026-07-12T21:04:32+02:00` |
@@ -40,7 +40,7 @@ https://github.com/JakubMelka/PDF4QT.git
 
 ```text
 > Get-Command git
-C:\Program Files\Git\cmd\git.exe
+%ProgramFiles%\Git\cmd\git.exe
 
 > git --version
 git version 2.54.0.windows.1
@@ -51,13 +51,13 @@ git version 2.54.0.windows.1
 Visual Studio Build Tools 已內含 CMake 與 Ninja；兩者不在一般 PowerShell 的 `PATH`，但可由明確路徑重跑：
 
 ```powershell
-> $cmake = 'C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe'
+> $cmake = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\18\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
 > Test-Path -LiteralPath $cmake
 True
 > & $cmake --version
 cmake version 4.2.3-msvc3
 
-> $ninja = 'C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe'
+> $ninja = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\18\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe"
 > Test-Path -LiteralPath $ninja
 True
 > & $ninja --version
@@ -82,16 +82,16 @@ MISSING
 
 ```text
 > vswhere.exe -latest -products * -property installationPath
-C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools
+%ProgramFiles(x86)%\Microsoft Visual Studio\18\BuildTools
 
 > vswhere.exe -latest -products * -requires Microsoft.Component.MSBuild -find MSBuild\**\Bin\MSBuild.exe
-C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\MSBuild\Current\Bin\MSBuild.exe
+%ProgramFiles(x86)%\Microsoft Visual Studio\18\BuildTools\MSBuild\Current\Bin\MSBuild.exe
 
 > MSBuild.exe -version -nologo
 18.6.3.22110
 
 > vswhere.exe -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools
+%ProgramFiles(x86)%\Microsoft Visual Studio\18\BuildTools
 
 > cl.exe
 Microsoft (R) C/C++ Optimizing Compiler Version 19.51.36246 for x64
@@ -100,7 +100,7 @@ Microsoft (R) C/C++ Optimizing Compiler Version 19.51.36246 for x64
 `cl.exe` 實際路徑：
 
 ```text
-C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x64\cl.exe
+%ProgramFiles(x86)%\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\bin\Hostx64\x64\cl.exe
 ```
 
 注意：`cl.exe` 不在一般 PowerShell 的 `PATH`，必須透過 Visual Studio developer environment 或明確路徑使用。上游 README 寫明需要 C++20，並列出 Visual Studio 2022 或 MinGW；目前偵測到的是 Visual Studio Build Tools 2026，因此正式 build 前仍需做相容性驗證。
@@ -109,13 +109,13 @@ C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51
 
 ```text
 > Get-Command python
-C:\Users\User\AppData\Local\hermes\hermes-agent\venv\Scripts\python.exe
+<其他工具的虛擬環境>\Scripts\python.exe
 
 > python --version
 Python 3.13.13
 ```
 
-這是 Hermes 內含環境的 Python，不視為專案已建立獨立 Python toolchain。
+這是其他工具內含環境的 Python，不視為專案已建立獨立 Python toolchain。
 
 ## Missing
 
@@ -127,10 +127,10 @@ Python 3.13.13
 > Get-Command qmake,qmake6,qtpaths,qtpaths6
 MISSING
 
-> Test-Path C:\Qt
+> Test-Path <系統磁碟>\Qt
 False
 
-> Test-Path E:\Qt
+> Test-Path <資料磁碟>\Qt
 False
 ```
 
@@ -145,7 +145,7 @@ MISSING
 > $env:VCPKG_ROOT
 UNSET
 
-> Test-Path C:\vcpkg,E:\vcpkg,C:\src\vcpkg
+> Test-Path <系統磁碟>\vcpkg,<資料磁碟>\vcpkg,<系統磁碟>\src\vcpkg
 False
 False
 False
@@ -159,13 +159,13 @@ Repository 內有 `vcpkg.json` manifest 與 overlay 資料，但沒有可執行�
 > Get-Command wix,candle,light,heat
 MISSING
 
-> Test-Path "C:\Program Files (x86)\WiX Toolset v3.11"
+> Test-Path "${env:ProgramFiles(x86)}\WiX Toolset v3.11"
 False
 
-> Test-Path "C:\Program Files\WiX Toolset v4"
+> Test-Path "$env:ProgramFiles\WiX Toolset v4"
 False
 
-> Test-Path "C:\Program Files\WiX Toolset v5"
+> Test-Path "$env:ProgramFiles\WiX Toolset v5"
 False
 ```
 
