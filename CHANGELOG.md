@@ -2,14 +2,28 @@
 
 本檔記錄 FamilyPDF 自有功能版本；內嵌的上游 PDF4QT About 版本仍為 1.6.0.0。
 
-## [0.2.4] - 2026-11-17
+## [0.2.4-beta] - 2027-01-01
 
 ### Added
 
+- `PdfTool outline-export` 與 `outline-import`：把 PDF 大綱（書籤）匯出成 JSON，或用 JSON 取代大綱後另存新檔；保留階層、頁碼、顏色、粗體與斜體，不覆寫來源檔。
 - 圖片最佳化支援 Ctrl／Shift 多選、全選及批次啟用壓縮／個別設定，補齊繁簡中文操作提示（PDF4QT `fd7f0bee`）。
+
+### Changed
+
+- 簡化文件工作區：未開啟文件時顯示單一開啟按鈕，只有一份文件時隱藏分頁列，次要工具與外掛工具列預設收合，仍可從選單使用。
+- 開啟文件後預設啟用文字選取工具，表單欄位與連結仍可直接點選；全選會等待文字版面分析完成。
+- 深色介面的大綱會調整書籤文字顏色，避免深色字看不清楚。
+- 文件比較工具改用莫蘭迪風格圖示。
+
+### Removed
+
+- 移除 Reader、Editor、PageMaster 與 Diff 的贊助選單。
 
 ### Fixed
 
+- 修正開啟損壞 PDF 時的當機：表單欄位循環、重複或過深的參照、遺失的註解、格式錯誤的動作，以及無法解碼的 JavaScript。
+- 大綱顏色一律以三個色彩分量寫入，並可讀取只有一個灰階分量的舊檔。
 - 修正符合頁面／寬度、捲軸預留空間及不同 DPI 螢幕間的縮放計算（PDF4QT `0a41d97e`）。
 - 修正編輯後文字矩陣殘留造成的位置／方向錯誤（PDF4QT `c895c3e4`）。
 - 修正插入圖片繼承前一元素的矩陣與透明狀態，保留圖片 Alpha 通道（PDF4QT `0be824be`）。
@@ -108,5 +122,6 @@
 [0.2.1-beta]: https://github.com/nanachi1212/myfamilypdf/releases/tag/v0.2.1-beta
 [0.2.2-beta]: https://github.com/nanachi1212/myfamilypdf/releases/tag/v0.2.2-beta
 [0.2.3-beta]: https://github.com/nanachi1212/myfamilypdf/releases/tag/v0.2.3-beta
+[0.2.4-beta]: https://github.com/nanachi1212/myfamilypdf/releases/tag/v0.2.4-beta
 
 - Viewer 關閉文件時先解除 PDF view 綁定，避免 teardown 期間的 Qt 例外；右鍵選單與 standalone smoke test 已納入 CI。
